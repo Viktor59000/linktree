@@ -1,0 +1,438 @@
+/* ===========================================================
+   style.css — Personal Hub: Viktor × Jakpøt
+   Dark-first design · Neon orange accents · Glassmorphism
+   =========================================================== */
+
+/* ----- CSS Variables ----- */
+:root {
+  --bg: #0A0A0B;
+  --bg-card: rgba(24, 24, 27, 0.75);
+  --text: #E4E4E7;
+  --text-muted: #71717A;
+  --border: rgba(63, 63, 70, 0.4);
+  --accent: #F97316;
+  --accent-glow: rgba(249, 115, 22, 0.15);
+  --accent-neon: rgba(249, 115, 22, 0.6);
+  --radius: 20px;
+}
+
+body.light {
+  --bg: #FAFAFA;
+  --bg-card: rgba(255, 255, 255, 0.75);
+  --text: #18181B;
+  --text-muted: #A1A1AA;
+  --border: rgba(228, 228, 231, 0.5);
+}
+
+
+/* ----- Base ----- */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  transition: background-color 0.5s ease, color 0.5s ease;
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+
+/* ----- Scrollbar ----- */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #3F3F46;
+  border-radius: 99px;
+}
+
+body.light ::-webkit-scrollbar-thumb {
+  background: #D4D4D8;
+}
+
+
+/* ===========================================================
+   SVG Ribbon — Floating / Breathing + Neon glow
+   =========================================================== */
+.ribbon-wrap {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  animation: ribbonFloat 14s ease-in-out infinite;
+}
+
+.ribbon-wrap svg {
+  filter: drop-shadow(0 0 8px var(--accent-neon));
+}
+
+.ribbon-path {
+  stroke-dasharray: 3200;
+  stroke-dashoffset: 3200;
+  animation: drawRibbon 3s ease-out forwards;
+}
+
+@keyframes drawRibbon {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ribbonFloat {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0.14;
+  }
+
+  25% {
+    transform: translate(10px, -6px) rotate(0.3deg);
+    opacity: 0.20;
+  }
+
+  50% {
+    transform: translate(-5px, 5px) rotate(-0.2deg);
+    opacity: 0.12;
+  }
+
+  75% {
+    transform: translate(7px, 3px) rotate(0.15deg);
+    opacity: 0.18;
+  }
+
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0.14;
+  }
+}
+
+
+/* ===========================================================
+   Hero — Duality names
+   =========================================================== */
+.name-btn {
+  cursor: pointer;
+  transition:
+    opacity 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6),
+    filter 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6),
+    transform 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.name-btn.active {
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale(1);
+}
+
+.name-btn.faded {
+  opacity: 0.15;
+  filter: blur(2.5px);
+  transform: scale(0.93);
+}
+
+.name-btn.faded:hover {
+  opacity: 0.35;
+  filter: blur(0.5px);
+}
+
+/* Tagline animation */
+.tagline-part {
+  transition: opacity 0.5s ease, font-weight 0.3s ease;
+}
+
+.tagline-part.on {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.tagline-part.off {
+  opacity: 0.30;
+  font-weight: 400;
+}
+
+
+/* ===========================================================
+   Glassmorphism Cards + Neon hover glow
+   =========================================================== */
+.glass-card {
+  background: var(--bg-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.5s cubic-bezier(0, 0, 0.2, 1);
+  /* ease-out */
+}
+
+.glass-card:hover {
+  transform: translateY(-6px);
+  /* -1.5 in tailwind = -6px */
+  box-shadow: 0 0 15px var(--accent-glow);
+  background: rgba(24, 24, 27, 0.85);
+  /* opacify slightly */
+  border-color: rgba(63, 63, 70, 0.6);
+}
+
+body.light .glass-card:hover {
+  background: rgba(255, 255, 255, 0.95);
+  border-color: rgba(228, 228, 231, 1);
+}
+
+/* Icon accent on hover */
+.glass-card .card-icon {
+  transition: color 0.3s ease;
+}
+
+.glass-card:hover .card-icon {
+  color: var(--accent) !important;
+}
+
+.glass-card:hover .icon-bg {
+  background: rgba(249, 115, 22, 0.12) !important;
+}
+
+/* Arrow */
+.glass-card .card-arrow {
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  opacity: 0.25;
+}
+
+.glass-card:hover .card-arrow {
+  transform: translateX(4px);
+  opacity: 0.6;
+}
+
+
+/* ===========================================================
+   Card Groups — Slide transitions
+   =========================================================== */
+.card-group {
+  transition: opacity 0.4s ease, transform 0.4s ease;
+}
+
+.card-group.visible {
+  opacity: 1;
+  transform: translateY(0);
+  position: relative;
+}
+
+.card-group.hidden-up {
+  opacity: 0;
+  transform: translateY(-16px);
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  top: 0;
+}
+
+.card-group.hidden-down {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  position: absolute;
+  width: 100%;
+  top: 0;
+}
+
+/* Staggered entry */
+.card-group.visible .glass-card {
+  opacity: 0;
+  animation: cardIn 0.45s ease forwards;
+}
+
+.card-group.visible .glass-card:nth-child(1) {
+  animation-delay: 0.04s;
+}
+
+.card-group.visible .glass-card:nth-child(2) {
+  animation-delay: 0.10s;
+}
+
+.card-group.visible .glass-card:nth-child(3) {
+  animation-delay: 0.16s;
+}
+
+.card-group.visible .glass-card:nth-child(4) {
+  animation-delay: 0.22s;
+}
+
+.card-group.visible .glass-card:nth-child(5) {
+  animation-delay: 0.28s;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ===========================================================
+   Reveal on scroll
+   =========================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal.shown {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+
+/* ===========================================================
+   Theme toggle icon
+   =========================================================== */
+.theme-icon {
+  cursor: pointer;
+  transition: filter 0.3s ease, transform 0.3s ease;
+  color: #71717A;
+}
+
+.theme-icon:hover {
+  filter: drop-shadow(0 0 6px var(--accent-neon));
+  color: var(--accent);
+  transform: scale(1.1);
+}
+
+.theme-icon .ico-sun,
+.theme-icon .ico-moon {
+  position: absolute;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.theme-icon .ico-sun {
+  opacity: 0;
+  transform: rotate(60deg) scale(0.5);
+}
+
+.theme-icon .ico-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+body.light .theme-icon .ico-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+body.light .theme-icon .ico-moon {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.5);
+}
+
+
+/* ===========================================================
+   Photo
+   =========================================================== */
+.photo-frame {
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+  transition: box-shadow 0.5s ease;
+}
+
+body.light .photo-frame {
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.12);
+}
+
+
+/* ===========================================================
+   Spotify Widget
+   =========================================================== */
+.spotify-widget {
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  transition: background 0.5s ease, border-color 0.5s ease, transform 0.3s ease;
+  text-decoration: none;
+  color: inherit;
+}
+
+.spotify-widget:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 12px var(--accent-glow);
+}
+
+.album-art {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #27272A, #3F3F46);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+body.light .album-art {
+  background: linear-gradient(135deg, #E4E4E7, #D4D4D8);
+}
+
+/* Equalizer */
+.eq-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: bottom;
+}
+
+.eq-bar:nth-child(1) {
+  height: 12px;
+  animation: eqPulse 0.8s ease-in-out infinite alternate;
+}
+
+.eq-bar:nth-child(2) {
+  height: 16px;
+  animation: eqPulse 0.6s ease-in-out 0.15s infinite alternate;
+}
+
+.eq-bar:nth-child(3) {
+  height: 10px;
+  animation: eqPulse 0.9s ease-in-out 0.3s infinite alternate;
+}
+
+@keyframes eqPulse {
+  0% {
+    transform: scaleY(0.25);
+  }
+
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+
+/* ===========================================================
+   Footer
+   =========================================================== */
+.footer-dot {
+  color: var(--accent);
+  filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.8));
+}
