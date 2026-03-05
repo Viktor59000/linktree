@@ -1,47 +1,65 @@
 /* ===========================================================
-   style.css — Personal Hub: Viktor × Jakpøt
-   Dark-first design · Neon orange accents · Glassmorphism
+   style.css — Personal Hub · Glassmorphism · Apple/Vercel tier
    =========================================================== */
 
-/* ----- CSS Variables ----- */
 :root {
-  --bg: #0A0A0B;
-  --bg-card: rgba(24, 24, 27, 0.75);
-  --text: #E4E4E7;
+  --bg: #0A0A0A;
+  --text: #E2E8F0;
   --text-muted: #71717A;
-  --border: rgba(63, 63, 70, 0.4);
-  --accent: #F97316;
-  --accent-glow: rgba(249, 115, 22, 0.15);
-  --accent-neon: rgba(249, 115, 22, 0.6);
-  --radius: 20px;
+  --accent: #ec6b1d;
+  --accent-glow: rgba(236, 107, 29, .15);
+  --accent-neon: rgba(236, 107, 29, .65);
+  --glass-bg: rgba(255, 255, 255, .03);
+  --glass-bg-hover: rgba(255, 255, 255, .08);
+  --glass-border: rgba(255, 255, 255, .10);
+  --glass-border-hover: rgba(255, 255, 255, .20);
+  --radius: 24px;
 }
 
+html.light,
 body.light {
   --bg: #FAFAFA;
-  --bg-card: rgba(255, 255, 255, 0.75);
-  --text: #18181B;
-  --text-muted: #A1A1AA;
-  --border: rgba(228, 228, 231, 0.5);
+  --text: #0F172A;
+  --text-muted: #64748B;
+  --glass-bg: rgba(255, 255, 255, .75);
+  --glass-bg-hover: rgba(255, 255, 255, .95);
+  --glass-border: rgba(0, 0, 0, .06);
+  --glass-border-hover: rgba(0, 0, 0, .12);
 }
 
-
-/* ----- Base ----- */
+/* ---- Base ---- */
 html {
   scroll-behavior: smooth;
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: var(--bg);
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
   color: var(--text);
-  transition: background-color 0.5s ease, color 0.5s ease;
   margin: 0;
   min-height: 100vh;
   overflow-x: hidden;
+  transition: background .5s, color .5s;
 }
 
+/* Noise */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: .03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px;
+}
 
-/* ----- Scrollbar ----- */
+body.light::before,
+html.light body::before {
+  opacity: 0;
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 4px;
 }
@@ -51,17 +69,17 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #3F3F46;
+  background: #27272A;
   border-radius: 99px;
 }
 
 body.light ::-webkit-scrollbar-thumb {
-  background: #D4D4D8;
+  background: #CBD5E1;
 }
 
 
 /* ===========================================================
-   SVG Ribbon — Floating / Breathing + Neon glow
+   SVG RIBBON — z-index: 0 (behind everything)
    =========================================================== */
 .ribbon-wrap {
   position: fixed;
@@ -71,14 +89,26 @@ body.light ::-webkit-scrollbar-thumb {
   animation: ribbonFloat 14s ease-in-out infinite;
 }
 
-.ribbon-wrap svg {
-  filter: drop-shadow(0 0 8px var(--accent-neon));
+.ribbon-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ribbon-glow {
+  filter: blur(14px);
+  opacity: .30;
+}
+
+.ribbon-crisp {
+  filter: drop-shadow(0 0 8px var(--accent-neon)) drop-shadow(0 0 24px rgba(236, 107, 29, .2));
 }
 
 .ribbon-path {
-  stroke-dasharray: 3200;
-  stroke-dashoffset: 3200;
-  animation: drawRibbon 3s ease-out forwards;
+  stroke-dasharray: 4500;
+  stroke-dashoffset: 4500;
+  animation: drawRibbon 3.5s ease-out forwards;
 }
 
 @keyframes drawRibbon {
@@ -89,133 +119,317 @@ body.light ::-webkit-scrollbar-thumb {
 
 @keyframes ribbonFloat {
   0% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: 0.14;
+    transform: translate(0, 0);
+    opacity: .22;
   }
 
   25% {
-    transform: translate(10px, -6px) rotate(0.3deg);
-    opacity: 0.20;
+    transform: translate(10px, -6px);
+    opacity: .28;
   }
 
   50% {
-    transform: translate(-5px, 5px) rotate(-0.2deg);
-    opacity: 0.12;
+    transform: translate(-5px, 5px);
+    opacity: .18;
   }
 
   75% {
-    transform: translate(7px, 3px) rotate(0.15deg);
-    opacity: 0.18;
+    transform: translate(7px, 3px);
+    opacity: .25;
   }
 
   100% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: 0.14;
+    transform: translate(0, 0);
+    opacity: .22;
   }
 }
 
 
 /* ===========================================================
-   Hero — Duality names
+   CONTENT LAYER — z-index: 10 (above ribbon)
    =========================================================== */
-.name-btn {
-  cursor: pointer;
-  transition:
-    opacity 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6),
-    filter 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6),
-    transform 0.6s cubic-bezier(0.68, -0.6, 0.32, 1.6);
-  user-select: none;
-  -webkit-user-select: none;
+.hub-content {
+  position: relative;
+  z-index: 10;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 3rem 1rem 6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  min-height: 100dvh;
 }
 
-.name-btn.active {
-  opacity: 1;
-  filter: blur(0px);
-  transform: scale(1);
-}
-
-.name-btn.faded {
-  opacity: 0.15;
-  filter: blur(2.5px);
-  transform: scale(0.93);
-}
-
-.name-btn.faded:hover {
-  opacity: 0.35;
-  filter: blur(0.5px);
-}
-
-/* Tagline animation */
-.tagline-part {
-  transition: opacity 0.5s ease, font-weight 0.3s ease;
-}
-
-.tagline-part.on {
-  opacity: 1;
-  font-weight: 600;
-}
-
-.tagline-part.off {
-  opacity: 0.30;
-  font-weight: 400;
+@media (min-width: 640px) {
+  .hub-content {
+    padding: 3rem 1.5rem 6rem;
+  }
 }
 
 
 /* ===========================================================
-   Glassmorphism Cards + Neon hover glow
+   GLASS CARD — Hyper-realistic frosted glass
    =========================================================== */
 .glass-card {
-  background: var(--bg-card);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(1.5);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius);
-  padding: 14px 16px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .03);
   text-decoration: none;
   color: inherit;
-  transition: all 0.5s cubic-bezier(0, 0, 0.2, 1);
-  /* ease-out */
+  cursor: pointer;
+  overflow: hidden;
+  position: relative;
+  transition: all .5s cubic-bezier(0, 0, .2, 1);
 }
 
 .glass-card:hover {
-  transform: translateY(-6px);
-  /* -1.5 in tailwind = -6px */
-  box-shadow: 0 0 15px var(--accent-glow);
-  background: rgba(24, 24, 27, 0.85);
-  /* opacify slightly */
-  border-color: rgba(63, 63, 70, 0.6);
+  transform: translateY(-4px);
+  background: var(--glass-bg-hover);
+  border-color: var(--glass-border-hover);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, .25), 0 0 24px var(--accent-glow);
 }
 
-body.light .glass-card:hover {
-  background: rgba(255, 255, 255, 0.95);
-  border-color: rgba(228, 228, 231, 1);
+button.glass-card {
+  font-family: inherit;
+  font-size: inherit;
+  text-align: left;
+  padding: 0;
+  outline: none;
 }
 
-/* Icon accent on hover */
-.glass-card .card-icon {
-  transition: color 0.3s ease;
+
+/* ===========================================================
+   GRID SYSTEMS
+   =========================================================== */
+
+/* -- PRO grid (Viktor): 2 / 4 cols -- */
+.bento-grid-pro {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .75rem;
 }
 
-.glass-card:hover .card-icon {
-  color: var(--accent) !important;
+@media (min-width: 768px) {
+  .bento-grid-pro {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
 }
 
-.glass-card:hover .icon-bg {
-  background: rgba(249, 115, 22, 0.12) !important;
+/* -- GEEK grid (Jakpøt): 2 / 3 / 4 cols — mathematical & dense -- */
+.bento-grid-geek {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: .75rem;
 }
 
-/* Arrow */
-.glass-card .card-arrow {
-  transition: transform 0.3s ease, opacity 0.3s ease;
-  opacity: 0.25;
+@media (min-width: 768px) {
+  .bento-grid-geek {
+    grid-template-columns: repeat(3, 1fr);
+    gap: .875rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .bento-grid-geek {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+}
+
+
+/* ---- Card Sizes ---- */
+.card-hero {
+  grid-column: span 2;
+  grid-row: span 2;
+  min-height: 160px;
+}
+
+.card-square {
+  grid-column: span 1;
+  aspect-ratio: 1;
+}
+
+.card-wide {
+  grid-column: span 2;
+  min-height: 72px;
+}
+
+/* Mobile: hero cards adapt to full width */
+@media (max-width: 767px) {
+  .card-hero {
+    min-height: 130px;
+  }
+}
+
+
+/* ---- Watermark (hero cards only) ---- */
+.card-watermark {
+  position: absolute;
+  bottom: -10%;
+  right: -5%;
+  width: 200px;
+  height: 200px;
+  color: var(--text);
+  pointer-events: none;
+  z-index: 0;
+}
+
+
+/* ---- Card Content ---- */
+.card-content {
+  padding: 1rem 1.125rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.card-content-hero {
+  padding: 1.25rem;
+}
+
+.card-content-center {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: .625rem;
+}
+
+.card-content-row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .875rem;
+}
+
+
+/* ---- Icon Pill ---- */
+.icon-pill {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, .06);
+  transition: background .3s;
+  position: relative;
+}
+
+body.light .icon-pill,
+html.light .icon-pill {
+  background: rgba(0, 0, 0, .05);
+}
+
+.icon-pill-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+}
+
+.card-square .icon-pill {
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+}
+
+.glass-card:hover .icon-pill {
+  background: rgba(236, 107, 29, .10);
+}
+
+.icon-svg {
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+  transition: color .3s, opacity .3s, transform .3s;
+}
+
+.card-square .icon-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.glass-card:hover .icon-svg {
+  color: var(--accent);
+}
+
+
+/* ---- Copy feedback: neutral icon swap ---- */
+.icon-check {
+  position: absolute;
+  opacity: 0;
+  transform: scale(.5);
+  width: 24px;
+  height: 24px;
+  color: var(--text-muted);
+}
+
+.card-square .icon-check {
+  width: 28px;
+  height: 28px;
+}
+
+.glass-card.copied .icon-default {
+  opacity: 0;
+  transform: scale(.5);
+}
+
+.glass-card.copied .icon-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.glass-card.copied {
+  border-color: rgba(255, 255, 255, .25) !important;
+}
+
+body.light .glass-card.copied,
+html.light .glass-card.copied {
+  border-color: rgba(0, 0, 0, .15) !important;
+}
+
+
+/* ---- Text ---- */
+.card-title {
+  font-weight: 700;
+  font-size: .8125rem;
+  line-height: 1.2;
+  margin: 0;
+}
+
+.card-sub {
+  font-size: .6875rem;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.3;
+}
+
+
+/* ---- Arrow ---- */
+.card-arrow {
+  width: 16px;
+  height: 16px;
+  color: var(--text-muted);
+  opacity: .2;
+  transition: opacity .3s, transform .3s, color .3s;
+  flex-shrink: 0;
+  position: absolute;
+  top: .875rem;
+  right: .875rem;
 }
 
 .glass-card:hover .card-arrow {
-  transform: translateX(4px);
-  opacity: 0.6;
+  opacity: .7;
+  color: var(--accent);
+  transform: translate(2px, -2px);
 }
 
 
@@ -223,7 +437,7 @@ body.light .glass-card:hover {
    Card Groups — Slide transitions
    =========================================================== */
 .card-group {
-  transition: opacity 0.4s ease, transform 0.4s ease;
+  transition: opacity .4s, transform .4s;
 }
 
 .card-group.visible {
@@ -250,52 +464,63 @@ body.light .glass-card:hover {
   top: 0;
 }
 
-/* Staggered entry */
 .card-group.visible .glass-card {
   opacity: 0;
-  animation: cardIn 0.45s ease forwards;
+  animation: cardIn .45s ease forwards;
 }
 
 .card-group.visible .glass-card:nth-child(1) {
-  animation-delay: 0.04s;
+  animation-delay: .03s;
 }
 
 .card-group.visible .glass-card:nth-child(2) {
-  animation-delay: 0.10s;
+  animation-delay: .08s;
 }
 
 .card-group.visible .glass-card:nth-child(3) {
-  animation-delay: 0.16s;
+  animation-delay: .13s;
 }
 
 .card-group.visible .glass-card:nth-child(4) {
-  animation-delay: 0.22s;
+  animation-delay: .18s;
 }
 
 .card-group.visible .glass-card:nth-child(5) {
-  animation-delay: 0.28s;
+  animation-delay: .23s;
+}
+
+.card-group.visible .glass-card:nth-child(6) {
+  animation-delay: .28s;
+}
+
+.card-group.visible .glass-card:nth-child(7) {
+  animation-delay: .33s;
+}
+
+.card-group.visible .glass-card:nth-child(8) {
+  animation-delay: .38s;
 }
 
 @keyframes cardIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px) scale(.97);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 
 /* ===========================================================
-   Reveal on scroll
+   Reveal
    =========================================================== */
 .reveal {
   opacity: 0;
   transform: translateY(24px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
+  transition: opacity .8s, transform .8s;
 }
 
 .reveal.shown {
@@ -305,12 +530,67 @@ body.light .glass-card:hover {
 
 
 /* ===========================================================
-   Theme toggle icon
+   Logo
+   =========================================================== */
+.logo-adaptive {
+  filter: brightness(0) invert(1);
+  transition: filter .4s;
+}
+
+body.light .logo-adaptive,
+html.light .logo-adaptive {
+  filter: none;
+}
+
+
+/* ===========================================================
+   Hero names
+   =========================================================== */
+.name-btn {
+  cursor: pointer;
+  user-select: none;
+  transition: opacity .6s cubic-bezier(.68, -.6, .32, 1.6), filter .6s cubic-bezier(.68, -.6, .32, 1.6), transform .6s cubic-bezier(.68, -.6, .32, 1.6);
+}
+
+.name-btn.active {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+
+.name-btn.faded {
+  opacity: .15;
+  filter: blur(2.5px);
+  transform: scale(.93);
+}
+
+.name-btn.faded:hover {
+  opacity: .35;
+  filter: blur(.5px);
+}
+
+.tagline {
+  transition: opacity .5s, font-weight .3s;
+}
+
+.tagline.on {
+  opacity: 1;
+  font-weight: 600;
+}
+
+.tagline.off {
+  opacity: .30;
+  font-weight: 400;
+}
+
+
+/* ===========================================================
+   Theme toggle
    =========================================================== */
 .theme-icon {
   cursor: pointer;
-  transition: filter 0.3s ease, transform 0.3s ease;
-  color: #71717A;
+  color: var(--text-muted);
+  transition: filter .3s, transform .3s;
 }
 
 .theme-icon:hover {
@@ -322,27 +602,29 @@ body.light .glass-card:hover {
 .theme-icon .ico-sun,
 .theme-icon .ico-moon {
   position: absolute;
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  transition: opacity .35s, transform .35s;
 }
 
 .theme-icon .ico-sun {
   opacity: 0;
-  transform: rotate(60deg) scale(0.5);
+  transform: rotate(60deg) scale(.5);
 }
 
 .theme-icon .ico-moon {
   opacity: 1;
-  transform: rotate(0deg) scale(1);
+  transform: rotate(0) scale(1);
 }
 
-body.light .theme-icon .ico-sun {
+body.light .theme-icon .ico-sun,
+html.light .theme-icon .ico-sun {
   opacity: 1;
-  transform: rotate(0deg) scale(1);
+  transform: rotate(0) scale(1);
 }
 
-body.light .theme-icon .ico-moon {
+body.light .theme-icon .ico-moon,
+html.light .theme-icon .ico-moon {
   opacity: 0;
-  transform: rotate(-60deg) scale(0.5);
+  transform: rotate(-60deg) scale(.5);
 }
 
 
@@ -352,12 +634,12 @@ body.light .theme-icon .ico-moon {
 .photo-frame {
   border-radius: 24px;
   overflow: hidden;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
-  transition: box-shadow 0.5s ease;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .5);
+  transition: box-shadow .5s;
 }
 
 body.light .photo-frame {
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, .12);
 }
 
 
@@ -367,12 +649,12 @@ body.light .photo-frame {
 .spotify-widget {
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   border-radius: 16px;
-  transition: background 0.5s ease, border-color 0.5s ease, transform 0.3s ease;
   text-decoration: none;
   color: inherit;
+  transition: background .5s, border-color .5s, transform .3s;
 }
 
 .spotify-widget:hover {
@@ -384,18 +666,52 @@ body.light .photo-frame {
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: linear-gradient(135deg, #27272A, #3F3F46);
+  background: rgba(255, 255, 255, .05);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  overflow: hidden;
 }
 
 body.light .album-art {
-  background: linear-gradient(135deg, #E4E4E7, #D4D4D8);
+  background: rgba(0, 0, 0, .05);
 }
 
-/* Equalizer */
+.spotify-actions {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity .3s, transform .3s;
+  pointer-events: none;
+}
+
+.fixed:hover .spotify-actions {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: all;
+}
+
+.spotify-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  transition: color .3s, border-color .3s;
+}
+
+.spotify-action-btn:hover {
+  color: var(--accent);
+  border-color: rgba(236, 107, 29, .2);
+}
+
 .eq-bar {
   width: 3px;
   border-radius: 2px;
@@ -405,22 +721,22 @@ body.light .album-art {
 
 .eq-bar:nth-child(1) {
   height: 12px;
-  animation: eqPulse 0.8s ease-in-out infinite alternate;
+  animation: eqPulse .8s ease-in-out infinite alternate;
 }
 
 .eq-bar:nth-child(2) {
   height: 16px;
-  animation: eqPulse 0.6s ease-in-out 0.15s infinite alternate;
+  animation: eqPulse .6s ease-in-out .15s infinite alternate;
 }
 
 .eq-bar:nth-child(3) {
   height: 10px;
-  animation: eqPulse 0.9s ease-in-out 0.3s infinite alternate;
+  animation: eqPulse .9s ease-in-out .3s infinite alternate;
 }
 
 @keyframes eqPulse {
   0% {
-    transform: scaleY(0.25);
+    transform: scaleY(.25);
   }
 
   100% {
@@ -430,9 +746,33 @@ body.light .album-art {
 
 
 /* ===========================================================
-   Footer
+   Visit Counter — Terminal neon
    =========================================================== */
-.footer-dot {
+.visit-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .06em;
   color: var(--accent);
-  filter: drop-shadow(0 0 5px rgba(249, 115, 22, 0.8));
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: rgba(236, 107, 29, .06);
+  border: 1px solid rgba(236, 107, 29, .15);
+  box-shadow: 0 0 10px rgba(236, 107, 29, .12), 0 0 24px rgba(236, 107, 29, .06);
+  text-shadow: 0 0 10px rgba(236, 107, 29, .5);
+}
+
+.visit-counter .font-mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-shadow: 0 0 12px rgba(236, 107, 29, .6);
+}
+
+.visit-counter svg {
+  color: var(--accent);
+  filter: drop-shadow(0 0 4px rgba(236, 107, 29, .7));
 }

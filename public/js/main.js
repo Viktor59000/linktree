@@ -1,12 +1,13 @@
 /* ===========================================================
    main.js — Viktor × Jakpøt Personal Hub
-   Handles: Theme toggle, Duality switch, Scroll reveal
+   System theme, Duality switch, Scroll reveal,
+   Clipboard API (neutral feedback), Visit counter, Spotify
    =========================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
 
   /* -------------------------------------------------
-     1. SCROLL REVEAL — IntersectionObserver
+     1. SCROLL REVEAL
      ------------------------------------------------- */
   const revealEls = document.querySelectorAll('.reveal');
   const revealObs = new IntersectionObserver(
@@ -24,26 +25,45 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   /* -------------------------------------------------
-     2. THEME TOGGLE — Dark (default) / Light
+     2. THEME — System preference + manual override
      ------------------------------------------------- */
   const themeBtn = document.getElementById('theme-toggle');
   const body = document.body;
+  const html = document.documentElement;
 
-  // Default is dark. Only add 'light' if explicitly saved.
-  if (localStorage.getItem('theme') === 'light') {
+  // Sync body class with html class (set by <head> script)
+  if (html.classList.contains('light')) {
     body.classList.add('light');
   }
 
   themeBtn.addEventListener('click', () => {
-    body.classList.toggle('light');
-    const mode = body.classList.contains('light') ? 'light' : 'dark';
-    localStorage.setItem('theme', mode);
+    const isLight = html.classList.contains('light');
+    if (isLight) {
+      html.classList.remove('light');
+      body.classList.remove('light');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      html.classList.add('light');
+      body.classList.add('light');
+      localStorage.setItem('theme', 'light');
+    }
+  });
+
+  // Live system theme listener (if no manual override)
+  window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', (e) => {
+    if (localStorage.getItem('theme')) return;
+    if (e.matches) {
+      html.classList.add('light');
+      body.classList.add('light');
+    } else {
+      html.classList.remove('light');
+      body.classList.remove('light');
+    }
   });
 
 
   /* -------------------------------------------------
      3. DUALITY SWITCH — Viktor ↔ Jakpøt
-     Click on the faded name to switch universes.
      ------------------------------------------------- */
   const nameViktor = document.getElementById('name-viktor');
   const nameJakpot = document.getElementById('name-jakpot');
@@ -55,29 +75,22 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentMode = 'pro';
   let isAnimating = false;
 
-  /**
-   * Switch between "pro" (Viktor) and "geek" (Jakpøt) modes.
-   * @param {'pro'|'geek'} mode
-   */
   window.switchTo = function switchTo(mode) {
     if (mode === currentMode || isAnimating) return;
     isAnimating = true;
 
     const isPro = mode === 'pro';
 
-    // Swap name prominence
     nameViktor.classList.toggle('active', isPro);
     nameViktor.classList.toggle('faded', !isPro);
     nameJakpot.classList.toggle('active', !isPro);
     nameJakpot.classList.toggle('faded', isPro);
 
-    // Swap tagline emphasis
     tagPro.classList.toggle('on', isPro);
     tagPro.classList.toggle('off', !isPro);
     tagGeek.classList.toggle('on', !isPro);
     tagGeek.classList.toggle('off', isPro);
 
-    // Slide cards
     const outgoing = isPro ? cardsGeek : cardsPro;
     const incoming = isPro ? cardsPro : cardsGeek;
 
@@ -96,8 +109,70 @@ document.addEventListener('DOMContentLoaded', () => {
     currentMode = mode;
   };
 
+
   /* -------------------------------------------------
-     4. SPOTIFY API FETCH
+     4. CLIPBOARD API — Neutral feedback
+     -------------------------------------------------
+     Icon swaps to ✔️ (same color), border brightens
+     briefly. No text change, no green.
+     ------------------------------------------------- */
+  const copyButtons = document.querySelectorAll('.bento-copyable');
+
+  copyButtons.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const pseudo = btn.dataset.copy;
+
+      try {
+        await navigator.clipboard.writeText(pseudo);
+      } catch (err) {
+        // Fallback for HTTP / older browsers
+        const textarea = document.createElement('textarea');
+        textarea.value = pseudo;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+      }
+
+      // Neutral feedback: icon swap + border highlight
+      btn.classList.add('copied');
+
+      setTimeout(() => {
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+
+
+  /* -------------------------------------------------
+     5. VISITOR COUNTER — counterapi.dev
+     ------------------------------------------------- */
+  async function fetchVisitorCount() {
+    const countEl = document.getElementById('visit-count');
+    if (!countEl) return;
+
+    try {
+      const res = await fetch(
+        'https://api.counterapi.dev/v1/viktorvenet/hub/up'
+      );
+      if (!res.ok) throw new Error('Counter API unavailable');
+
+      const data = await res.json();
+      const count = data.count || 0;
+      countEl.textContent = count.toLocaleString('fr-FR');
+    } catch (err) {
+      console.warn('Visit counter unavailable:', err.message);
+      countEl.textContent = '—';
+    }
+  }
+
+  fetchVisitorCount();
+
+
+  /* -------------------------------------------------
+     6. SPOTIFY API
      ------------------------------------------------- */
   const spotifyWidget = document.getElementById('spotify-widget');
   const trackTitle = document.getElementById('track-title');
@@ -105,13 +180,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const albumArt = document.getElementById('album-art');
   const eqBars = document.getElementById('eq-bars');
   const spotifyLabel = document.getElementById('spotify-label');
+  const spotifyOpenSong = document.getElementById('spotify-open-song');
 
   async function fetchSpotify() {
     try {
       const res = await fetch('/api/spotify');
-
-      // Si on teste en local sur un simple serveur HTTP statique, la route "/api" retourne 404.
-      if (!res.ok) throw new Error("Vercel API inaccessible en local statique");
+      if (!res.ok) throw new Error("API inaccessible");
 
       const data = await res.json();
 
@@ -123,6 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (data.songUrl) {
           spotifyWidget.href = data.songUrl;
+          if (spotifyOpenSong) spotifyOpenSong.href = data.songUrl;
         }
         eqBars.style.display = 'flex';
         spotifyLabel.textContent = "Ce que je suis en train d'écouter";
@@ -131,17 +206,18 @@ document.addEventListener('DOMContentLoaded', () => {
         trackArtist.textContent = 'Spotify';
         eqBars.style.display = 'none';
         spotifyLabel.textContent = '🎵 Hors ligne';
+        spotifyWidget.href = 'https://open.spotify.com';
+        if (spotifyOpenSong) spotifyOpenSong.href = 'https://open.spotify.com';
       }
     } catch (err) {
-      console.warn('Spotify API Error (Running Dev Mock):', err);
-      // Fallback UI pour le développement local afin de voir le widget animé
+      console.warn('Spotify API Error:', err.message);
       trackTitle.textContent = 'Lost in Yesterday';
-      trackArtist.textContent = 'Tame Impala (Dev Data)';
+      trackArtist.textContent = 'Tame Impala (Dev)';
       eqBars.style.display = 'flex';
       spotifyLabel.textContent = "Ce que je suis en train d'écouter";
     }
   }
 
   fetchSpotify();
-  setInterval(fetchSpotify, 30000); // Check every 30s
+  setInterval(fetchSpotify, 30000);
 });
